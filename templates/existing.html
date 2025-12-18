@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1a1a1a;
+            color: white;
+            padding: 24px 32px;
+            text-align: center;
+        }
+
+        .header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .info-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .info-item {
+            display: flex;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            border-left: 3px solid #333;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #333;
+            min-width: 150px;
+            flex-shrink: 0;
+        }
+
+        .info-value {
+            color: #666;
+        }
+
+        .camera-section {
+            text-align: center;
+        }
+
+        #video {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            background: #000;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button[type="button"]:first-of-type {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        button[type="button"]:first-of-type:hover {
+            background: #333;
+        }
+
+        #retake {
+            background: #666;
+            color: white;
+        }
+
+        #retake:hover {
+            background: #777;
+        }
+
+        #submit {
+            background: #1a1a1a;
+            color: white;
+            min-width: 200px;
+        }
+
+        #submit:hover {
+            background: #000;
+        }
+
+        .captured-preview {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            border-radius: 8px;
+            border: 2px solid #333;
+            margin: 0 auto;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 24px 16px;
+            }
+
+            .info-item {
+                flex-direction: column;
+            }
+
+            .info-label {
+                min-width: auto;
+                margin-bottom: 4px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Alumni Verification</h2>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="section-title">Personal Information</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Full Name:</span>
+                        <span class="info-value">{{ user['Full Name'] }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Phone Number:</span>
+                        <span class="info-value">{{ user['Phone Number'] }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email Address:</span>
+                        <span class="info-value">{{ user['Email address'] }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Family Members:</span>
+                        <span class="info-value">{{ user['If you are bringing a +1 or any of your Family members ; Please state how many'] }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Food Preference:</span>
+                        <span class="info-value">{{ user['Food preferences'] }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('submit') }}">
+                <input type="hidden" name="full_name" value="{{ user['Full Name'] }}">
+                <input type="hidden" name="phone" value="{{ user['Phone Number'] }}">
+                <input type="hidden" name="email" value="{{ user['Email address'] }}">
+                <input type="hidden" name="family" value="{{ user['If you are bringing a +1 or any of your Family members ; Please state how many'] }}">
+                <input type="hidden" name="food" value="{{ user['Food preferences'] }}">
+                <input type="hidden" name="user_type" value="existing">
+                <input type="hidden" name="photo_data" id="photo_data">
+
+                <div class="section camera-section">
+                    <div class="section-title">Photo Verification</div>
+                    <video id="video" autoplay playsinline></video>
+                    <canvas id="canvas" style="display:none;"></canvas>
+                    <img id="preview" class="captured-preview" alt="Captured photo">
+                    
+                    <div class="button-group">
+                        <button type="button" onclick="capturePhoto()" id="capture">Capture Photo</button>
+                        <button type="button" onclick="retakePhoto()" id="retake" style="display:none;">Retake Photo</button>
+                        <button type="submit" id="submit" style="display:none;">Confirm & Submit</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const preview = document.getElementById('preview');
+        const captureBtn = document.getElementById('capture');
+        const retakeBtn = document.getElementById('retake');
+        const submitBtn = document.getElementById('submit');
+        let stream;
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user' } 
+                });
+                video.srcObject = stream;
+            } catch (err) {
+                alert('Unable to access camera. Please ensure camera permissions are granted.');
+                console.error('Camera error:', err);
+            }
+        }
+        
+        startCamera();
+
+        function capturePhoto() {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const dataURL = canvas.toDataURL('image/jpeg', 0.8);
+            document.getElementById('photo_data').value = dataURL;
+
+            preview.src = dataURL;
+            preview.style.display = 'block';
+            video.style.display = 'none';
+            captureBtn.style.display = 'none';
+            retakeBtn.style.display = 'inline-block';
+            submitBtn.style.display = 'inline-block';
+            
+            stopCamera();
+        }
+
+        function retakePhoto() {
+            preview.style.display = 'none';
+            video.style.display = 'block';
+            captureBtn.style.display = 'inline-block';
+            retakeBtn.style.display = 'none';
+            submitBtn.style.display = 'none';
+            document.getElementById('photo_data').value = '';
+            
+            startCamera();
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        window.addEventListener('beforeunload', stopCamera);
+    </script>
+</body>
+</html>

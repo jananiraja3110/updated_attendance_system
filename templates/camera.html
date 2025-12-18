@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+            padding: 32px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        h3 {
+            color: #1a1a1a;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .camera-section {
+            margin-bottom: 20px;
+        }
+
+        video, img {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            border: 2px solid #e0e0e0;
+            background: #000;
+        }
+
+        #photo {
+            border-color: #333;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-start {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .btn-start:hover {
+            background: #333;
+        }
+
+        .btn-capture {
+            background: #2d2d2d;
+            color: white;
+        }
+
+        .btn-capture:hover {
+            background: #404040;
+        }
+
+        .btn-retake {
+            background: #666;
+            color: white;
+        }
+
+        .btn-retake:hover {
+            background: #777;
+        }
+
+        .btn-submit {
+            background: #1a1a1a;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #000;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .status-info {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #d0d0d0;
+        }
+
+        .status-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+
+        .status-error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px 20px;
+            }
+
+            h3 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <h3>Camera Verification</h3>
+    </div>
+
+    <div id="statusMsg" class="status-message"></div>
+
+    <div class="camera-section">
+        <video id="video" autoplay playsinline></video>
+        <img id="photo" style="display:none" alt="Captured photo">
+    </div>
+
+    <div class="button-group">
+        <button class="btn-start" onclick="startCamera()">Start Camera</button>
+        <button class="btn-capture" onclick="capture()">Capture Photo</button>
+        <button class="btn-retake" onclick="retake()">Retake Photo</button>
+    </div>
+
+    <form method="post">
+        <input type="hidden" name="image" id="image">
+        <button type="submit" class="btn-submit">Submit</button>
+    </form>
+</div>
+
+<script>
+let stream;
+
+function showStatus(message, type) {
+    const statusMsg = document.getElementById('statusMsg');
+    statusMsg.textContent = message;
+    statusMsg.className = 'status-message status-' + type;
+    statusMsg.style.display = 'block';
+    
+    setTimeout(() => {
+        statusMsg.style.display = 'none';
+    }, 3000);
+}
+
+function startCamera() {
+    showStatus('Starting camera...', 'info');
+
+    navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'user' } 
+    })
+    .then(s => {
+        stream = s;
+        document.getElementById("video").srcObject = stream;
+        showStatus('Camera started successfully', 'success');
+    })
+    .catch(err => {
+        showStatus('Camera error: ' + err.message, 'error');
+        console.error('Camera error:', err);
+    });
+}
+
+function capture() {
+    if (!stream) {
+        showStatus('Please start the camera first', 'error');
+        return;
+    }
+
+    const video = document.getElementById("video");
+    const canvas = document.createElement("canvas");
+
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+
+    const data = canvas.toDataURL("image/jpeg", 0.8);
+    document.getElementById("photo").src = data;
+    document.getElementById("image").value = data;
+
+    document.getElementById("photo").style.display = "block";
+    document.getElementById("video").style.display = "none";
+
+    stopCamera();
+    showStatus('Photo captured successfully', 'success');
+}
+
+function retake() {
+    document.getElementById("photo").style.display = "none";
+    document.getElementById("video").style.display = "block";
+    document.getElementById("image").value = "";
+    startCamera();
+}
+
+function stopCamera() {
+    if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+    }
+}
+
+window.addEventListener('beforeunload', stopCamera);
+</script>
+</body>
+</html>
